@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Empathy Engine</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/wavesurfer.js"></script>
+
+<style>
+
+body{
+background: radial-gradient(circle at top,#4c1d95,#1e1b4b);
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+font-family:sans-serif;
+color:white;
+overflow:hidden;
+}
+
+/* glowing shapes */
+
+.bg-shape1{
+position:absolute;
+width:420px;
+height:420px;
+background:radial-gradient(circle,#9333ea,#0000);
+left:-120px;
+top:30%;
+filter:blur(120px);
+}
+
+.bg-shape2{
+position:absolute;
+width:420px;
+height:420px;
+background:radial-gradient(circle,#ec4899,#0000);
+right:-120px;
+top:50%;
+filter:blur(120px);
+}
+
+/* glass card */
+
+.glass{
+background: rgba(255,255,255,0.1);
+backdrop-filter: blur(16px);
+border-radius:20px;
+border:1px solid rgba(255,255,255,0.2);
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="bg-shape1"></div>
+<div class="bg-shape2"></div>
+
+
+<h1 class="text-4xl font-bold mb-1">
+Empathy Engine
+</h1>
+
+<p class="text-purple-200 mb-2">
+Transform Text Into Emotion-Driven Voice
+</p>
+
+<div class="w-40 h-1 bg-gradient-to-r from-purple-400 to-pink-400 rounded mb-8"></div>
+
+
+<div class="glass p-10 w-[540px] text-center shadow-2xl">
+
+<p class="opacity-80 mb-6">
+Enter text and generate expressive AI speech
+</p>
+
+
+<textarea
+id="textInput"
+class="w-full p-4 rounded-lg text-black mb-4"
+rows="4"
+placeholder="Type how you're feeling..."
+></textarea>
+
+
+<button
+onclick="generateVoice()"
+class="w-full py-3 rounded-lg font-semibold
+bg-gradient-to-r from-purple-500 to-pink-500
+hover:scale-105 transition"
+>
+Analyze Emotion
+</button>
+
+
+<div class="mt-6">
+
+<p class="text-lg">
+Emotion:
+<span id="emotion" class="font-bold">—</span>
+</p>
+
+<p>
+Confidence:
+<span id="confidence">—</span>
+</p>
+
+</div>
+
+
+<!-- waveform -->
+
+<div id="waveform" class="mt-6"></div>
+
+
+<div class="flex gap-4 mt-6">
+
+<button
+onclick="wavesurfer.playPause()"
+class="flex-1 bg-indigo-500 py-2 rounded-lg hover:bg-indigo-600"
+>
+Play / Pause
+</button>
+
+<a
+id="downloadBtn"
+href="#"
+download="empathy_voice.mp3"
+class="flex-1 bg-pink-500 py-2 rounded-lg text-center hover:bg-pink-600"
+>
+Download Audio
+</a>
+
+</div>
+
+</div>
+
+
+<script>
+
+let wavesurfer
+
+function loadWave(audioUrl){
+
+if(wavesurfer){
+wavesurfer.destroy()
+}
+
+wavesurfer = WaveSurfer.create({
+container: '#waveform',
+waveColor: '#a855f7',
+progressColor: '#ec4899',
+cursorColor: '#ffffff',
+height: 90,
+barWidth: 3,
+responsive: true
+})
+
+wavesurfer.load(audioUrl)
+
+document.getElementById("downloadBtn").href = audioUrl
+
+}
+
+
+async function generateVoice(){
+
+const text=document.getElementById("textInput").value
+
+const response=await fetch("/generate?text="+encodeURIComponent(text),{
+method:"POST"
+})
+
+const data=await response.json()
+
+document.getElementById("emotion").innerText=data.emotion
+document.getElementById("confidence").innerText=data.confidence.toFixed(2)
+
+loadWave(data.audio_file)
+
+}
+
+</script>
+
+</body>
+
+</html>
