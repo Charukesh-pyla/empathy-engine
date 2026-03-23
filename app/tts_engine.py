@@ -1,6 +1,10 @@
 import requests
 import os
 from dotenv import load_dotenv
+import time
+import uuid
+
+
 
 load_dotenv()
 
@@ -32,7 +36,8 @@ def generate_speech(text, emotion_strength):
     # ensure output folder exists
     os.makedirs("output", exist_ok=True)
 
-    file_path = "output/speech.mp3"
+    filename = f"speech_{int(time.time())}.mp3"
+    file_path = f"output/{filename}"
 
     if response.status_code == 200:
         with open(file_path, "wb") as f:
